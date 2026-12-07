@@ -7,17 +7,25 @@ from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
-
     joy_params = PathJoinSubstitution([FindPackageShare("umrt-arm-ros-firmware"),'config','joystick.yaml'])
 
-    joy_node = Node(
-            package='joy',
-            executable='joy_node',
-            parameters=[joy_params],
-         )
+    if (os.environ.get("JOY_SDL_MODE", "true") == "true"):
+        joy_node = Node(
+                package='joy',
+                executable='joy_node',
+                name = 'joy_node',
+                parameters=[joy_params]
+             )
+    else:
+        joy_node = Node(
+                package='joy_linux',
+                executable='joy_linux_node',
+	        name = 'joy_linux_node',
+                parameters=[joy_params]
+             )
 
     teleop_node = Node(
-            package='teleop_twist_joy', 
+            package='teleop_twist_joy',
             executable='teleop_node',
             name = 'teleop_node',
             parameters=[joy_params],
